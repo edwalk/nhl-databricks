@@ -18,7 +18,7 @@ def main():
     # out = Path("parquet/test/games.parquet")
     out = Path(f"parquet/output/{yesterday}_scores.parquet")
     out.parent.mkdir(parents=True, exist_ok=True) 
-
+    
     try:
         with make_session() as s:
 
@@ -26,7 +26,7 @@ def main():
             data = response.json()
             table = pa.Table.from_pylist([data])
 
-            pq.write_table(table, "parquet/test/games.parquet")
+            pq.write_table(table, out)
 
     except requests.exceptions.RequestException as e:
         status = e.response.status_code if e.response is not None else "no response"
