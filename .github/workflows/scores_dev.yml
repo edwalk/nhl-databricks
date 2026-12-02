@@ -1,0 +1,55 @@
+name: NHL Daily Scores Refresh [DEV]
+
+on:  
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+
+jobs:
+  daily-scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    environment: dev
+    env:
+      OUTPUT_DIR: ${{ github.workspace }}/parquet/output
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+
+      - name: Run script
+        run: python src/nhl_databricks/main.py
+
+      - name: Set up Databricks CLI 
+        uses: databricks/setup-cli@main 
+
+      - name: Upload to DBX volume 
+        env:
+          DATABRICKS_AUTH_TYPE: oauth-m2m
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        
+        run: |
+          RUN_DATE=$(date -u +%F)
+          DEST="dbfs:/Volumes/${{ vars.CATALOG }}/landing/raw/scores/$RUN_DATE"
+          databricks fs mkdir "$DEST"
+          for f in "$OUTPUT_DIR"/*.parquet; do
+            [ -e "$f" ] || { echo "No parquet file found in $OUTPUT_DIR"; exit 1; }
+            databricks fs cp "$f" "$DEST/$(basename "$f")" --overwrite
+          done
+
