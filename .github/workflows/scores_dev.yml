@@ -46,7 +46,7 @@ jobs:
         
         run: |
           RUN_DATE=$(date -u +%F)
-          DEST="dbfs:/Volumes/${{ vars.CATALOG }}/landing/raw/scores/$RUN_DATE"
+          DEST="dbfs:/Volumes/${{ vars.CATALOG }}/landing/raw/scores/${RUN_DATE}_${GITHUB_RUN_ID}"
           databricks fs mkdir "$DEST"
           for f in "$OUTPUT_DIR"/*.parquet; do
             [ -e "$f" ] || { echo "No parquet file found in $OUTPUT_DIR"; exit 1; }
