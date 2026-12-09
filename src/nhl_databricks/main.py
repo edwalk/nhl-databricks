@@ -1,6 +1,7 @@
 import requests
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -25,6 +26,13 @@ def main():
             response = call_nhl_api(s, url)
             data = response.json()
             table = pa.Table.from_pylist([data])
+
+            ingestion_ts = datetime.now(timezone.utc)
+            ingestion_col = pa.array(
+                [ingestion_ts] * table.num_rows,
+                type=pa.timestamp("us", tz="UTC"),
+            )
+            table = table.append_column("ingestion_timestamp", ingestion_col)
 
             pq.write_table(table, out)
 
