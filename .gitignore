@@ -12,3 +12,5 @@ wheels/
 
 # test_data
 *.parquet
+
+notes.txt
