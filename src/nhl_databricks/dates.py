@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta
 
-def find_yesterday():
+def find_last_two_days():
     today = datetime.now()
     yesterday = today - timedelta(days=1)
-    return yesterday;
+    day_before = today - timedelta(days=2)
+    return yesterday, day_before
 
 
 def parse_datetime(date):
