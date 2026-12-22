@@ -2,6 +2,12 @@ name: NHL Daily Scores Refresh
 
 on:
   workflow_dispatch:
+    inputs:
+      dates:
+        description: "Comma-separated dates (YYYY-MM-DD). Leave empty for the default last two days."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -10,7 +16,7 @@ permissions:
 jobs:
   daily-scores:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     environment: prod
     env:
@@ -32,7 +38,9 @@ jobs:
 
 
       - name: Run script
-        run: python src/nhl_databricks/main.py
+        env:
+          DATES: ${{ inputs.dates }}
+        run: python src/nhl_databricks/main.py --dates "$DATES"
 
       - name: Set up Databricks CLI 
         uses: databricks/setup-cli@main 
