@@ -52,6 +52,10 @@ def main():
 
                 response = call_nhl_api(s, url)
                 data = response.json()
+                if not data.get("games"):
+                    # An empty list has no element type, so parquet would store it as
+                    # INT32 and clash with real game data. Leave the column out instead.
+                    data.pop("games", None)
                 table = pa.Table.from_pylist([data])
 
                 ingestion_ts = datetime.now(timezone.utc)
