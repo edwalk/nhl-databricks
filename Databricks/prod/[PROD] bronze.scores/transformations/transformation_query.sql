@@ -1,7 +1,8 @@
-CREATE OR REFRESH STREAMING TABLE nhl_prod.bronze.scores AS
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:target_table) AS
 SELECT
   *
 FROM STREAM read_files(
-  '/Volumes/nhl_prod/landing/raw/',
-  format => 'parquet'
+  :source_volume,
+  format => 'parquet',
+  schemaHints => 'games array<struct<id:bigint,season:bigint,gameType:bigint,gameDate:string,venue:struct<default:string>,startTimeUTC:string,easternUTCOffset:string,venueUTCOffset:string,tvBroadcasts:array<struct<id:bigint,market:string,countryCode:string,network:string,sequenceNumber:bigint,parentId:bigint,logoUrls:struct<light:string,dark:string>,languageCode:string>>,gameState:string,gameScheduleState:string,awayTeam:struct<id:bigint,name:struct<default:string,fr:string>,abbrev:string,score:bigint,sog:bigint,logo:string>,homeTeam:struct<id:bigint,name:struct<default:string,fr:string>,abbrev:string,score:bigint,sog:bigint,logo:string>,gameCenterLink:string,threeMinRecap:string,threeMinRecapFr:string,condensedGame:string,clock:struct<timeRemaining:string,secondsRemaining:bigint,running:boolean,inIntermission:boolean>,neutralSite:boolean,venueTimezone:string,period:bigint,periodDescriptor:struct<number:bigint,periodType:string,maxRegulationPeriods:bigint>,gameOutcome:struct<lastPeriodType:string,otPeriods:bigint>,goals:array<struct<period:bigint,periodDescriptor:struct<number:bigint,periodType:string,maxRegulationPeriods:bigint>,timeInPeriod:string,playerId:bigint,name:struct<default:string,cs:string,fi:string,sk:string,sv:string,de:string,es:string,fr:string>,firstName:struct<default:string,cs:string,de:string,es:string,fi:string,sk:string,sv:string,fr:string>,lastName:struct<default:string,cs:string,fi:string,sk:string,sv:string,de:string,es:string,fr:string>,goalModifier:string,assists:array<struct<playerId:bigint,name:struct<default:string,cs:string,sk:string,fi:string,sv:string,de:string,es:string,fr:string>,assistsToDate:bigint>>,mugshot:string,teamAbbrev:string,goalsToDate:bigint,awayScore:bigint,homeScore:bigint,strength:string,highlightClipSharingUrl:string,highlightClipSharingUrlFr:string,highlightClip:bigint,highlightClipFr:bigint,discreteClip:bigint,discreteClipFr:bigint,goalInGame:bigint>>,condensedGameFr:string,specialEvent:struct<parentId:bigint,name:struct<default:string,fr:string>,lightLogoUrl:struct<default:string,fr:string>>>>'
 );
