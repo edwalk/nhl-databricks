@@ -32,6 +32,6 @@ SELECT
   goal.discreteClip                          AS discrete_clip_id,
   goal.discreteClipFr                        AS discrete_clip_id_fr,
 
-  goal.ingestion_timestamp
+  latest_goals.ingestion_timestamp
 FROM latest_goals
 JOIN IDENTIFIER(:teams_table) t ON goal.teamAbbrev = t.team_abbrev;
