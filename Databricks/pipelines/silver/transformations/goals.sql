@@ -3,13 +3,13 @@ CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:goals_table) AS
 SELECT
   goal_id,
   game_id,
+  t.team_id                               AS team_id,
 
   -- Goal
   goal_index + 1                             AS goal_number,
   goal.period                                AS goal_period,
   goal.periodDescriptor.periodType           AS goal_period_type,
   goal.timeInPeriod                          AS goal_time_in_period,
-  goal.teamAbbrev                            AS goal_team_abbrev,
   goal.strength                              AS goal_strength,
   goal.goalModifier                          AS goal_modifier,
   goal.awayScore                             AS away_score_after_goal,
@@ -33,4 +33,5 @@ SELECT
   goal.discreteClipFr                        AS discrete_clip_id_fr,
 
   ingestion_timestamp
-FROM latest_goals;
+FROM latest_goals
+JOIN IDENTIFIER(:teams_table) t ON goal.teamAbbrev = t.team_abbrev;
